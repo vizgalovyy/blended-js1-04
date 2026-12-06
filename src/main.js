@@ -53,7 +53,7 @@ const productsItem = document.querySelector('.js-products');
 
 const renderProducts = items => {
   if (items.length === 0) {
-    return 'Товарів не знайдено';
+    return productsItem.innerHTML = '<li>Товарів не знайдено</li>';
   }
 
   const product = items
@@ -69,7 +69,37 @@ const renderProducts = items => {
     )
     .join(' ');
 
-  return product;
+  productsItem.innerHTML = product;
 };
+renderProducts(products);
 
-productsItem.innerHTML = renderProducts(products);
+
+//Етап 2 - Пошук товарів
+
+const searchForm = document.querySelector('.js-search-form');
+
+searchForm.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const query = searchForm.elements.query.value.toLowerCase().trim();
+
+  const filteredProducts = products.filter(product => product.name.toLowerCase().includes(query));
+
+  renderProducts(filteredProducts);
+  searchForm.reset();
+});
+
+//Етап 3 - Делегування кліків
+
+productsItem.addEventListener('click', event => {
+  const button = event.target.closest('.js-details');
+  if (!button) {
+    return;
+    }
+    const productId = Number(button.dataset.id);
+    const product = products.find(item => item.id === productId);
+    if (!product) {
+      return;
+    }
+    openProductModal(product);
+});
